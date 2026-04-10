@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AP CSP – Complete Flashcard Deck | Benjamin Alejandro Barrera Abarca</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a0f00;
+    --parchment: #f5edd6;
+    --parchment-dark: #e8d9b5;
+    --sepia: #8b6914;
+    --sepia-light: #c4962a;
+    --red: #8b1a1a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, #2d1a00 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 50%, #1a0a00 0%, transparent 60%);
+    min-height: 100vh;
+    font-family: 'Crimson Pro', Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px;
+    color: var(--ink);
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    color: var(--parchment);
+    width: 100%;
+    max-width: 720px;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 0.03em;
+    color: var(--sepia-light);
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.5);
+  }
+
+  header p {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--parchment-dark);
+    font-style: italic;
+  }
+
+  .filter-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    max-width: 720px;
+    margin: 16px 0 8px;
+  }
+
+  .tab {
+    padding: 5px 16px;
+    border-radius: 20px;
+    border: 1px solid rgba(196,150,42,0.4);
+    background: rgba(196,150,42,0.1);
+    color: var(--parchment-dark);
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab:hover { background: rgba(196,150,42,0.25); }
+  .tab.active { background: var(--sepia); color: var(--parchment); border-color: var(--sepia-light); font-weight: 600; }
+
+  .progress-bar-wrap {
+    width: 100%;
+    max-width: 720px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    height: 6px;
+    margin: 14px 0 0;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sepia), var(--sepia-light));
+    border-radius: 4px;
+    transition: width 0.4s ease;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    max-width: 720px;
+    width: 100%;
+    margin-top: 5px;
+  }
+
+  .counter, .review-count {
+    color: var(--parchment-dark);
+    font-size: 0.9rem;
+    opacity: 0.7;
+  }
+
+  .term-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    justify-content: center;
+    max-width: 720px;
+    margin: 16px 0 18px;
+  }
+
+  .dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: rgba(139,105,20,0.2);
+    border: 1px solid rgba(139,105,20,0.4);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.75rem;
+    color: var(--parchment-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Crimson Pro', serif;
+  }
+
+  .dot:hover { background: rgba(139,105,20,0.4); transform: scale(1.05); }
+  .dot.active { background: var(--sepia); color: white; border-color: var(--sepia-light); font-weight: 700; }
+  .dot.seen { border-color: var(--sepia); color: var(--sepia-light); }
+  .dot.hidden { opacity: 0.15; pointer-events: none; }
+
+  .card-wrapper {
+    width: 100%;
+    max-width: 720px;
+    perspective: 1400px;
+    margin-bottom: 28px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    min-height: 520px;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .card.flipped { transform: rotateY(180deg); }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+
+  .card-front {
+    background: var(--parchment);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.05'/%3E%3C/svg%3E"), linear-gradient(135deg, #f9f0d8 0%, var(--parchment) 50%, #ede0bf 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 40px;
+    border: 3px solid var(--sepia);
+  }
+
+  .card-front::before {
+    content: '';
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(139,105,20,0.3);
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  .unit-badge {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 600;
+    background: rgba(139,105,20,0.15);
+    color: var(--sepia);
+    border: 1px solid rgba(139,105,20,0.35);
+  }
+
+  .term-number {
+    font-size: 0.85rem;
+    color: var(--sepia);
+    letter-spacing: 0.15em;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .term-emoji {
+    font-size: 4rem;
+    margin-bottom: 20px;
+    filter: drop-shadow(2px 4px 6px rgba(0,0,0,0.2));
+  }
+
+  .term-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 3.5vw, 2rem);
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 20px;
+  }
+
+  .flip-hint {
+    margin-top: 20px;
+    font-size: 0.82rem;
+    color: var(--sepia);
+    font-style: italic;
+    opacity: 0.65;
+  }
+
+  .card-back {
+    background: #1e1208;
+    background-image: linear-gradient(160deg, #2a1a08 0%, #1a0e04 100%);
+    transform: rotateY(180deg);
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--sepia);
+  }
+
+  .back-header {
+    background: linear-gradient(90deg, var(--sepia), var(--sepia-light), var(--sepia));
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .back-header .term-name {
+    font-family: 'Playfair Display', serif;
+    color: var(--parchment);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .back-unit-tag {
+    font-size: 0.6rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 2px 9px;
+    border-radius: 12px;
+    background: rgba(0,0,0,0.22);
+    color: #fff5d0;
+  }
+
+  .definition-section {
+    flex: 1;
+    padding: 24px 28px;
+    overflow-y: auto;
+  }
+
+  .definition-text {
+    color: #e8d9b5;
+    font-size: 1rem;
+    line-height: 1.55;
+    font-weight: 300;
+  }
+
+  .definition-text strong {
+    color: var(--sepia-light);
+    font-weight: 600;
+  }
+
+  .example-text {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(139,105,20,0.4);
+    color: #c4b090;
+    font-size: 0.85rem;
+    font-style: italic;
+  }
+
+  .nav {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .nav-btn {
+    background: rgba(139,105,20,0.15);
+    border: 1px solid var(--sepia);
+    color: var(--parchment);
+    font-family: 'Crimson Pro', serif;
+    font-size: 1rem;
+    padding: 10px 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .nav-btn:hover {
+    background: var(--sepia);
+    color: var(--parchment);
+    transform: translateY(-1px);
+  }
+
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+  .flip-btn {
+    background: linear-gradient(135deg, var(--red), #6b1111);
+    border-color: #a02020;
+    font-weight: 600;
+  }
+
+  .kb-hint {
+    font-size: 0.72rem;
+    color: var(--parchment-dark);
+    opacity: 0.35;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📘 AP CSP • Complete Flashcard Deck</h1>
+  <p>All terms from the final study guide | Big Ideas 1–5</p>
+</header>
+
+<div class="filter-tabs">
+  <div class="tab active" onclick="setFilter('all', this)">All Terms</div>
+  <div class="tab" onclick="setFilter(1, this)">Big Idea 1: Creative Dev</div>
+  <div class="tab" onclick="setFilter(2, this)">Big Idea 2: Data</div>
+  <div class="tab" onclick="setFilter(3, this)">Big Idea 3: Algorithms & Prog</div>
+  <div class="tab" onclick="setFilter(4, this)">Big Idea 4: Computer Systems</div>
+  <div class="tab" onclick="setFilter(5, this)">Big Idea 5: Impact of Computing</div>
+</div>
+
+<div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+<div class="progress-info">
+  <span class="counter" id="counter">Card 0 of 0</span>
+  <span class="review-count" id="seenCount">0 reviewed</span>
+</div>
+
+<div class="term-dots" id="termDots"></div>
+
+<div class="card-wrapper">
+  <div class="card" id="flashcard" onclick="flipCard()">
+    <div class="card-face card-front">
+      <div class="unit-badge" id="unitBadge">Big Idea 1</div>
+      <div class="term-number" id="termNumber">Term 01</div>
+      <div class="term-emoji" id="termEmoji">💡</div>
+      <div class="term-title" id="termTitle">Loading...</div>
+      <div class="flip-hint">↺ Click or press Space to flip</div>
+    </div>
+    <div class="card-face card-back">
+      <div class="back-header">
+        <span class="term-name" id="backTitle">Loading...</span>
+        <span class="back-unit-tag" id="backUnit">BI-1</span>
+      </div>
+      <div class="definition-section">
+        <div class="definition-text" id="definition">Loading definition...</div>
+        <div class="example-text" id="example"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeCard(-1)" disabled>← Prev</button>
+  <button class="nav-btn flip-btn" onclick="flipCard()">Flip Card</button>
+  <button class="nav-btn" id="nextBtn" onclick="changeCard(1)">Next →</button>
+</div>
+<div class="kb-hint">← → keys to navigate &nbsp;|&nbsp; Space to flip</div>
+
+<script>
+// ----------------------------------------------
+// TERMS ARRAY – extracted from the final study guide
+// Each term: unit (1-5), term, definition, example/note (optional)
+// ----------------------------------------------
+const termsData = [
+  // Big Idea 1: Creative Development
+  { unit:1, term:"Computing innovation", definition:"An innovation that uses a program as a key part of its function.", example:"Physical: robots, tablets. Non-physical: social media, video games." },
+  { unit:1, term:"Collaboration", definition:"Allows for diverse ideas and thoughts that cater to different people." },
+  { unit:1, term:"Pair programming", definition:"When two people share one computer and take turns coding." },
+  { unit:1, term:"Iterative development process", definition:"Develop working prototypes of a program and go back through the cycle to redevelop." },
+  { unit:1, term:"Incremental development process", definition:"Break a problem into small parts and then reassemble the solution when each part is fixed." },
+  { unit:1, term:"User feedback", definition:"Input from users that helps developers refine and improve a program." },
+  { unit:1, term:"Prototype", definition:"An early model of a program used for testing and refining ideas before full implementation." },
+  { unit:1, term:"Version Control System (VCS)", definition:"A tool that helps track and manage changes to code, allowing multiple developers to collaborate." },
+  { unit:1, term:"Event-driven programming", definition:"Program execution that waits for user actions (clicks, key presses) to trigger code." },
+  { unit:1, term:"User-centered design", definition:"Designing a program by focusing on the needs, wants, and limitations of end users." },
+  { unit:1, term:"Development environment (IDE)", definition:"Software that helps write, debug, and run code." },
+  { unit:1, term:"Program purpose", definition:"What a program is designed to do (e.g., solving problems, creative expression)." },
+  { unit:1, term:"Program events", definition:"An action that gives a program data to respond to." },
+  { unit:1, term:"Program behavior", definition:"How a program responds to a user interacting with it." },
+  { unit:1, term:"Program functionality", definition:"How well a program performs its intended task and meets user needs." },
+  { unit:1, term:"Documentation", definition:"A description of how something in your program works." },
+  { unit:1, term:"Comments", definition:"Documentation written directly into the program itself." },
+  { unit:1, term:"Logic errors", definition:"Unexpected behavior in program's output." },
+  { unit:1, term:"Syntax errors", definition:"Code does not work properly because it is typed or written incorrectly." },
+  { unit:1, term:"Run-time errors", definition:"Error that occurs while code runs." },
+  { unit:1, term:"Overflow errors", definition:"The numbers are too big for the computer to handle." },
+  { unit:1, term:"Round-off error", definition:"When a computer tries to represent a number too precise (like π or 0.1) and rounds due to finite bits.", example:"0.1 + 0.2 ≠ 0.3 exactly." },
+  { unit:1, term:"Hand tracing", definition:"Manually tracking your variables' values as your program goes along." },
+  { unit:1, term:"Print statements", definition:"Printing out values to make sure they're correct." },
+  { unit:1, term:"Debugging", definition:"The process of identifying and fixing errors in a program." },
+  { unit:1, term:"Edge case", definition:"An unusual or extreme input that tests the limits of a program's behavior." },
+
+  // Big Idea 2: Data
+  { unit:2, term:"Bits", definition:"Computing devices store data in bits (binary digits)." },
+  { unit:2, term:"Binary numbers", definition:"8 bits = 1 byte." },
+  { unit:2, term:"Hexadecimal", definition:"Used for RGB color codes; uses Base 16." },
+  { unit:2, term:"ASCII code", definition:"Converts text to binary format." },
+  { unit:2, term:"Analog data", definition:"Measured continuously and changes smoothly." },
+  { unit:2, term:"Digital data", definition:"Measured digitally, leaving out extra data by simplifying (form of abstraction)." },
+  { unit:2, term:"Abstraction", definition:"Reduces complexity by focusing on important parts and hiding irrelevant details." },
+  { unit:2, term:"Sampling", definition:"Measuring an analog signal at discrete time intervals to convert it to digital." },
+  { unit:2, term:"Sample rate", definition:"Number of samples taken per second (e.g., 44.1 kHz for audio)." },
+  { unit:2, term:"Bit depth", definition:"Number of bits used per sample (affects precision)." },
+  { unit:2, term:"Lossless compression", definition:"No data lost; original can be perfectly reconstructed (PNG, ZIP)." },
+  { unit:2, term:"Lossy compression", definition:"Some data discarded for smaller file sizes (JPEG, MP3)." },
+  { unit:2, term:"Compression ratio", definition:"Original size : compressed size (e.g., 10 MB → 2 MB = 5:1)." },
+  { unit:2, term:"Metadata", definition:"Data about data. Examples: image resolution, file size, creation date." },
+  { unit:2, term:"Data mining", definition:"Examining very large data sets to find information." },
+  { unit:2, term:"Transforming data", definition:"Editing or modifying data (e.g., doubling every number)." },
+  { unit:2, term:"Cleaning data", definition:"Making data uniform without changing meaning (e.g., correcting misspellings)." },
+  { unit:2, term:"Filtering data", definition:"Keep only rows that meet a condition, e.g., age > 18." },
+  { unit:2, term:"CSV", definition:"Storing tabular data (rows/columns)." },
+  { unit:2, term:"Correlation", definition:"A relationship between two variables (e.g., ice cream sales and temperature)." },
+  { unit:2, term:"Causation", definition:"When one variable directly causes a change in another. Correlation does not imply causation." },
+  { unit:2, term:"Outlier", definition:"A data point that differs significantly from other observations." },
+  { unit:2, term:"Data set", definition:"A collection of related data records." },
+  { unit:2, term:"Pattern", definition:"A regular or repeated arrangement in data (discovered through data mining)." },
+  { unit:2, term:"Volume (Big Data)", definition:"Too much data to store on one hard drive." },
+  { unit:2, term:"Velocity (Big Data)", definition:"Data coming in too fast to process in real-time." },
+  { unit:2, term:"Variety (Big Data)", definition:"Data coming in many different formats (video, text, sensor data)." },
+
+  // Big Idea 3: Algorithms & Programming
+  { unit:3, term:"Algorithm", definition:"A set of instructions that accomplish a task; created using sequencing, selection, and iteration." },
+  { unit:3, term:"Sequencing", definition:"Code executed in the order it is written." },
+  { unit:3, term:"Selection", definition:"If statements; conditions that need to be met for the code to run." },
+  { unit:3, term:"Iteration", definition:"'Repeat n times' or 'repeat until' loops." },
+  { unit:3, term:"Heuristic", definition:"A practical method for a sufficient immediate solution. Used when perfect solution is impossible or too slow." },
+  { unit:3, term:"Undecidable problem", definition:"A problem for which no algorithm can provide a correct answer for all cases." },
+  { unit:3, term:"Halting Problem", definition:"The classic undecidable problem: impossible to write a program that can tell if any other program will eventually stop or run forever." },
+  { unit:3, term:"Binary search", definition:"Splits a sorted data set, eliminating half with each round." },
+  { unit:3, term:"Linear search", definition:"Checks each element one by one until the target is found." },
+  { unit:3, term:"Nested conditional", definition:"An IF statement inside another IF statement." },
+  { unit:3, term:"Nested loop", definition:"A loop inside another loop." },
+  { unit:3, term:"Infinite loop", definition:"A loop that never terminates (common logic error)." },
+  { unit:3, term:"Reasonable time", definition:"Algorithm with polynomial growth (n, n², n log n) – runs in acceptable time." },
+  { unit:3, term:"Unreasonable time", definition:"Exponential (2ⁿ) or factorial (n!) growth – quickly impossible for large inputs." },
+  { unit:3, term:"Variables", definition:"Placeholders for values that a program can use." },
+  { unit:3, term:"Lists (Arrays)", definition:"An ordered sequence of elements. AP Pseudocode index starts at 1!" },
+  { unit:3, term:"MOD (%)", definition:"Returns the remainder of two numbers." },
+  { unit:3, term:"Procedures", definition:"Programming instructions also called methods or functions." },
+  { unit:3, term:"Parameters", definition:"Input variables of a procedure." },
+  { unit:3, term:"Arguments", definition:"A procedure call with defined values." },
+  { unit:3, term:"API", definition:"Application Programming Interface – allows programs to communicate and access data." },
+  { unit:3, term:"String", definition:"A sequence of characters." },
+  { unit:3, term:"String concatenation", definition:"Joining two or more strings together." },
+  { unit:3, term:"Boolean expression", definition:"An expression that evaluates to TRUE or FALSE." },
+  { unit:3, term:"Logical operators", definition:"AND, OR, NOT." },
+  { unit:3, term:"Return value", definition:"The value a procedure sends back to where it was called (different from DISPLAY)." },
+  { unit:3, term:"Procedural abstraction", definition:"Giving a procedure a name so you can use it without knowing internal details." },
+  { unit:3, term:"Data abstraction", definition:"Using a list to manage complexity (hiding how individual pieces are stored)." },
+  { unit:3, term:"Input", definition:"Data provided to a program (from user, file, or sensor)." },
+  { unit:3, term:"Output", definition:"Data produced by a program (displayed, saved, or sent)." },
+  { unit:3, term:"AND gate", definition:"Both inputs must be true to output true." },
+  { unit:3, term:"OR gate", definition:"At least one input true to output true." },
+  { unit:3, term:"NOT gate", definition:"Flips the input value." },
+  { unit:3, term:"De Morgan's Law", definition:"NOT (A AND B) = (NOT A) OR (NOT B). Frequently appears in selection questions." },
+
+  // Big Idea 4: Computer Systems & Networks
+  { unit:4, term:"Transistor", definition:"Basic building block of hardware; acts as a tiny switch that is on (1) or off (0)." },
+  { unit:4, term:"Low-level language", definition:"Assembly or Binary – hard for humans, exactly what the machine understands." },
+  { unit:4, term:"High-level language", definition:"Python, JavaScript, AP Pseudocode – easy for humans, farther from the machine." },
+  { unit:4, term:"Computer network", definition:"Multiple computing devices communicating with each other." },
+  { unit:4, term:"Data packets", definition:"Data on the internet is split into packets with metadata attached to tell routers information." },
+  { unit:4, term:"Routing", definition:"Finding the best path to deliver information." },
+  { unit:4, term:"Path", definition:"Sequences of routers from sender to receiver." },
+  { unit:4, term:"Bandwidth", definition:"Rate of data transfer; megabits per second." },
+  { unit:4, term:"Latency", definition:"Time delay between sending and receiving data." },
+  { unit:4, term:"Redundancy", definition:"Duplication of things; helps make the internet fault tolerant." },
+  { unit:4, term:"Fault tolerant", definition:"System can still function even with partial malfunction." },
+  { unit:4, term:"Router", definition:"Device that forwards data packets between networks." },
+  { unit:4, term:"Packet switching", definition:"Breaking data into packets and sending them independently – core internet design." },
+  { unit:4, term:"Scalability", definition:"Ability of a system to handle growing work by adding resources." },
+  { unit:4, term:"Open protocols", definition:"Protocols (IP, TCP, HTTP) are open and non‑proprietary, allowing anyone to build compatible devices." },
+  { unit:4, term:"Internet vs. WWW", definition:"Internet = physical hardware (routers, wires). WWW = system of linked pages on top of the Internet using HTTP." },
+  { unit:4, term:"Protocol", definition:"Set of rules." },
+  { unit:4, term:"IP (Internet Protocol)", definition:"Breaks data into packets and addresses them with source/destination info." },
+  { unit:4, term:"TCP", definition:"Transmission Control Protocol – reliable, ordered, error‑checked delivery." },
+  { unit:4, term:"UDP", definition:"Speed prioritized over error‑checking." },
+  { unit:4, term:"DNS", definition:"Domain Name System – translates domain names to IP addresses." },
+  { unit:4, term:"HTTP", definition:"Protocol used by web browsers to fetch webpages." },
+  { unit:4, term:"IPv4 vs. IPv6", definition:"IPv4 = 32 bits; IPv6 = 128 bits (created to solve address shortage)." },
+  { unit:4, term:"Client-server model", definition:"One device (server) provides services to clients." },
+  { unit:4, term:"Peer-to-peer (P2P)", definition:"Devices communicate directly without a central server." },
+  { unit:4, term:"Net neutrality", definition:"Principle that ISPs should treat all data equally." },
+  { unit:4, term:"Certificate Authorities (CAs)", definition:"Trusted organizations that verify website identity and issue digital certificates to prevent man‑in‑the‑middle attacks." },
+  { unit:4, term:"Sequential computing", definition:"Traditional programming; tasks processed one at a time. Time = sum of steps." },
+  { unit:4, term:"Parallel computing", definition:"Program broken into smaller operations processed simultaneously. Speedup = sequential time / parallel time." },
+  { unit:4, term:"Amdahl's Law", definition:"A program will never be infinitely fast because some parts must run sequentially." },
+  { unit:4, term:"Distributed computing", definition:"Multiple devices communicate together to run a program." },
+
+  // Big Idea 5: Impact of Computing
+  { unit:5, term:"Digital divide", definition:"Gaps in internet access based on demographics, socioeconomic status, or geography. Also about speed, cost, and location." },
+  { unit:5, term:"Computing bias", definition:"Computing innovations can reflect existing racial/gender/etc. biases." },
+  { unit:5, term:"Machine learning bias", definition:"If training data is biased, the resulting AI will be biased." },
+  { unit:5, term:"Crowdsourcing", definition:"Getting input from a large group of people via the internet." },
+  { unit:5, term:"Citizen science", definition:"Scientific research conducted by the general population (often via crowdsourcing)." },
+  { unit:5, term:"Bias in data collection", definition:"When data gathering systematically favors certain outcomes (e.g., survey sent only to one group)." },
+  { unit:5, term:"Targeted advertising", definition:"Using demographics and browsing history to show specific ads; raises privacy concerns." },
+  { unit:5, term:"Digital sovereignty", definition:"A country's right to control data and internet traffic within its borders." },
+  { unit:5, term:"Unintended consequences", definition:"Innovations can have positive intent but negative unintended effects (e.g., social media misinformation)." },
+  { unit:5, term:"Copyright", definition:"Creator determines who uses their work." },
+  { unit:5, term:"Creative Commons", definition:"License allowing creators to give others permission to use their work." },
+  { unit:5, term:"Open-sourcing", definition:"Work is freely shared, distributed, and modified." },
+  { unit:5, term:"Fair use", definition:"Limited use of copyrighted material without permission (education, criticism)." },
+  { unit:5, term:"License", definition:"Legal agreement specifying how software or creative work can be used." },
+  { unit:5, term:"PII", definition:"Personally Identifiable Information – can be used to identify you." },
+  { unit:5, term:"Malware", definition:"Malicious software that takes control of a system." },
+  { unit:5, term:"Phishing", definition:"Tricks people into giving personal info by pretending to be trustworthy." },
+  { unit:5, term:"Encryption", definition:"Encoding data to prevent unauthorized access." },
+  { unit:5, term:"Symmetric key encryption", definition:"One key for both encrypting and decrypting." },
+  { unit:5, term:"Public key encryption", definition:"Public key to encrypt, private key to decrypt." },
+  { unit:5, term:"Virus", definition:"Malware that spreads by inserting itself into other programs." },
+  { unit:5, term:"Spyware", definition:"Malware that secretly collects user information." },
+  { unit:5, term:"Ransomware", definition:"Malware that locks files and demands payment." },
+  { unit:5, term:"Keylogging", definition:"Recording keystrokes to steal passwords." },
+  { unit:5, term:"Multi-factor authentication", definition:"Using two or more verification methods (password + text code)." },
+  { unit:5, term:"SSL/TLS", definition:"Protocols that encrypt web traffic (HTTPS uses this)." },
+  { unit:5, term:"Cipher", definition:"Algorithm for encrypting and decrypting data." },
+  { unit:5, term:"Decryption", definition:"Converting encrypted data back to original form." },
+  { unit:5, term:"Simulation", definition:"Program that models a real-world system using random numbers and rules." },
+  { unit:5, term:"Expected value", definition:"Average outcome of a random process over many trials." },
+  { unit:5, term:"Turing completeness", definition:"A programming language that can simulate any algorithm." },
+  { unit:5, term:"Empirical data", definition:"Data collected through observation or experiment." }
+];
+
+// Build full terms list with indices
+let terms = [];
+termsData.forEach((t, idx) => {
+  terms.push({
+    id: idx,
+    unit: t.unit,
+    term: t.term,
+    definition: t.definition,
+    example: t.example || ""
+  });
+});
+
+// ------------------- Flashcard Logic -------------------
+let current = 0;
+let flipped = false;
+let seen = new Set();
+let activeFilter = 'all';
+let visibleIndices = terms.map((_, i) => i);
+
+function setFilter(filter, el) {
+  activeFilter = filter;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  if (filter === 'all') {
+    visibleIndices = terms.map((_, i) => i);
+  } else {
+    visibleIndices = terms.filter(t => t.unit === filter).map(t => t.id);
+  }
+  if (visibleIndices.length === 0) return;
+  current = visibleIndices[0];
+  flipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  render();
+}
+
+function render() {
+  const t = terms[current];
+  if (!t) return;
+  seen.add(current);
+  const pos = visibleIndices.indexOf(current);
+  const total = visibleIndices.length;
+
+  document.getElementById('termNumber').textContent = `Term ${String(current+1).padStart(2,'0')}`;
+  document.getElementById('termEmoji').textContent = getEmojiForUnit(t.unit);
+  document.getElementById('termTitle').textContent = t.term;
+  document.getElementById('backTitle').textContent = t.term;
+  document.getElementById('unitBadge').textContent = `Big Idea ${t.unit}`;
+  document.getElementById('backUnit').textContent = `BI-${t.unit}`;
+  document.getElementById('definition').innerHTML = `<strong>Definition:</strong> ${t.definition}`;
+  if (t.example) {
+    document.getElementById('example').innerHTML = `📌 Example: ${t.example}`;
+  } else {
+    document.getElementById('example').innerHTML = '';
+  }
+
+  document.getElementById('counter').textContent = `Card ${pos+1} of ${total}`;
+  document.getElementById('seenCount').textContent = `${seen.size} reviewed`;
+  document.getElementById('progressBar').style.width = `${((pos+1)/total)*100}%`;
+  document.getElementById('prevBtn').disabled = pos <= 0;
+  document.getElementById('nextBtn').disabled = pos >= total-1;
+  renderDots();
+}
+
+function getEmojiForUnit(unit) {
+  const emojis = {1:"💡",2:"📊",3:"⚙️",4:"🌐",5:"⚖️"};
+  return emojis[unit] || "📘";
+}
+
+function flipCard() {
+  flipped = !flipped;
+  document.getElementById('flashcard').classList.toggle('flipped', flipped);
+}
+
+function changeCard(delta) {
+  const pos = visibleIndices.indexOf(current);
+  const newPos = pos + delta;
+  if (newPos < 0 || newPos >= visibleIndices.length) return;
+  current = visibleIndices[newPos];
+  flipped = false;
+  document.getElementById('flashcard').classList.remove('flipped');
+  render();
+}
+
+function renderDots() {
+  const container = document.getElementById('termDots');
+  container.innerHTML = '';
+  terms.forEach((t, idx) => {
+    const inFilter = visibleIndices.includes(idx);
+    const dot = document.createElement('div');
+    dot.className = 'dot';
+    if (idx === current) dot.classList.add('active');
+    else if (seen.has(idx)) dot.classList.add('seen');
+    if (!inFilter) dot.classList.add('hidden');
+    dot.textContent = idx+1;
+    dot.title = t.term;
+    dot.onclick = () => {
+      if (visibleIndices.includes(idx)) {
+        current = idx;
+        flipped = false;
+        document.getElementById('flashcard').classList.remove('flipped');
+        render();
+      }
+    };
+    container.appendChild(dot);
+  });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') changeCard(1);
+  else if (e.key === 'ArrowLeft') changeCard(-1);
+  else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+});
+
+render();
+</script>
+</body>
+</html>
